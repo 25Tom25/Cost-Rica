@@ -12,6 +12,7 @@ const TYPES = {
   ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
 };
 const NO_CACHE = new Set(["/index.html", "/sw.js", "/config.js", "/app.js", "/style.css", "/manifest.webmanifest"]);
 

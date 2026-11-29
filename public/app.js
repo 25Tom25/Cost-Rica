@@ -17,6 +17,7 @@
   const CURRENCY_SYMBOL = { EUR: "€", USD: "$", CRC: "₡" };
   const DEFAULT_SETTINGS = { usd_per_eur: 1.15, crc_per_eur: 580 };
   const SYNC_INTERVAL_MS = 20000;
+  const DREAM_EUR = 300; // easter egg threshold
   const STALE_MS = 3 * 60 * 60 * 1000; // warn when an entry waits longer than 3 hours
 
   const cfg = window.APP_CONFIG;
@@ -542,9 +543,20 @@
     };
     lastCurrency = fCurrency;
     store.set("lastCurrency", fCurrency);
+    const wasBig = old && !old.deleted && eurOf(old) > DREAM_EUR;
     queue(row);
-    toast(old ? "Updated" : "Saved " + fmtEUR.format(row.amount_eur));
     history.back();
+    if (eurOf(row) > DREAM_EUR && !wasBig) showDreamCat();
+    else toast(old ? "Updated" : "Saved " + fmtEUR.format(eurOf(row)));
+  }
+
+  // Easter egg: a big expense gets a reminder from the cat.
+  let dreamTimer;
+  function showDreamCat() {
+    const el = $("dreamCat");
+    el.hidden = false;
+    clearTimeout(dreamTimer);
+    dreamTimer = setTimeout(() => (el.hidden = true), 4000);
   }
 
   function deleteCurrent() {
@@ -631,6 +643,7 @@
   $("cancelSettings").addEventListener("click", () => history.back());
   $("switchUser").addEventListener("click", renderWho);
   $("syncBadge").addEventListener("click", () => sync());
+  $("dreamCat").addEventListener("click", () => { clearTimeout(dreamTimer); $("dreamCat").hidden = true; });
 
   window.addEventListener("online", () => sync());
   window.addEventListener("offline", () => setSync("offline"));
