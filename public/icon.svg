@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#0f766e"/>
+  <circle cx="256" cy="200" r="78" fill="#f6c453"/>
+  <path d="M0 330 Q128 270 256 320 T512 300 V512 H0Z" fill="#14a38f"/>
+  <path d="M0 380 Q140 330 270 375 T512 360 V512 H0Z" fill="#0b5a54"/>
+  <text x="256" y="470" font-family="Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#ffffff" text-anchor="middle">€ $ ₡</text>
+</svg>
