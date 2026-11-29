@@ -610,10 +610,82 @@
     sync();
   }
 
+  // ---------- Easter egg: New Year fireworks (once per device, first open in Jan 2027) ----------
+  const NY_START = new Date(2027, 0, 1);   // local phone time
+  const NY_END = new Date(2027, 1, 1);
+  function maybeNewYear() {
+    const now = new Date();
+    if (now < NY_START || now >= NY_END || !me || $("viewHome").hidden) return;
+    if (store.get("ny2027", false)) return;
+    store.set("ny2027", true);
+    showFireworks();
+  }
+  (() => { // fire right at midnight if the app is open then
+    const ms = NY_START - new Date();
+    if (ms > 0 && ms < 24 * 3600 * 1000) setTimeout(maybeNewYear, ms + 300);
+  })();
+
+  function showFireworks() {
+    const wrap = $("newYear");
+    const canvas = wrap.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    let w, h;
+    const resize = () => {
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    wrap.hidden = false;
+    let done = false;
+    const close = () => {
+      if (done) return;
+      done = true; wrap.hidden = true;
+      window.removeEventListener("resize", resize);
+      wrap.removeEventListener("click", close);
+    };
+    wrap.addEventListener("click", close);
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTimeout(close, 5000);
+      return;
+    }
+    const COLORS = ["#f6c453", "#ff6b6b", "#4fd1c5", "#9f7aea", "#68d391", "#f687b3", "#ffffff"];
+    const parts = [];
+    const burst = () => {
+      const x = w * (0.15 + Math.random() * 0.7), y = h * (0.12 + Math.random() * 0.35);
+      const color = COLORS[(Math.random() * COLORS.length) | 0];
+      for (let i = 0; i < 70; i++) {
+        const a = (Math.PI * 2 * i) / 70, s = 1.5 + Math.random() * 3.5;
+        parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
+      }
+    };
+    const start = performance.now();
+    let nextBurst = 0;
+    const frame = (t) => {
+      if (done) return;
+      const el = t - start;
+      if (el < 5500 && el >= nextBurst) { burst(); nextBurst = el + 280 + Math.random() * 300; }
+      ctx.clearRect(0, 0, w, h);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.045; p.x += p.vx; p.y += p.vy; p.life -= 0.012;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (el > 7000 && !parts.length) return close();
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   // ---------- Navigation ----------
   function goHome() {
     show("viewHome");
     renderHome();
+    maybeNewYear();
   }
 
   window.addEventListener("popstate", () => {
@@ -648,7 +720,7 @@
   window.addEventListener("online", () => sync());
   window.addEventListener("offline", () => setSync("offline"));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
-  setInterval(() => { if (document.visibilityState === "visible") sync(); }, SYNC_INTERVAL_MS);
+  setInterval(() => { if (document.visibilityState === "visible") { sync(); maybeNewYear(); } }, SYNC_INTERVAL_MS);
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW failed", e));
