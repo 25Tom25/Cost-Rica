@@ -17,7 +17,8 @@ Live: https://costarica-expenses.pages.dev/?t=<trip code>
   - Tables: `expenses` (soft delete via `deleted`), `settings` (exchange rates, single row), `expense_backups`.
 - **Offline**: new/edited entries go into a local queue (localStorage) and are uploaded one by one.
   A rejected entry is flagged and does not block the rest. Entries waiting > 3 h trigger a warning banner.
-- **Currencies**: CRC, USD, EUR. Converted to EUR with the rate valid when the entry is saved (stored per entry).
+- **Currencies**: CRC, USD, EUR. Always converted to EUR at the *current* rate from `settings`, so changing a rate
+  shifts all past amounts and the balance. (`rate_to_eur`/`amount_eur` are still stored per entry as a snapshot only.)
 
 ## Database setup (already done)
 

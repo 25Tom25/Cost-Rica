@@ -1,6 +1,6 @@
 // Offline support: keeps the app files on the phone.
 // Data sync is handled in app.js (Supabase requests are not cached here).
-const CACHE = "prv-v2";
+const CACHE = "prv-v3";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "config.js",
   "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png",

@@ -102,6 +102,11 @@
     return Number.isFinite(n) ? n : NaN;
   }
 
+  // Euro value of an expense, always at the currently set exchange rate.
+  function eurOf(e) {
+    return e.currency === "EUR" ? e.amount : e.amount / rateFor(e.currency);
+  }
+
   function rateFor(currency) {
     if (currency === "EUR") return 1;
     return currency === "USD" ? Number(settings.usd_per_eur) : Number(settings.crc_per_eur);
@@ -290,8 +295,9 @@
     let L = 0, H = 0;
     const byCat = {};
     for (const e of list) {
-      if (COUPLE_OF[e.paid_by] === "L") L += e.amount_eur; else H += e.amount_eur;
-      byCat[e.category] = (byCat[e.category] || 0) + e.amount_eur;
+      const eur = eurOf(e);
+      if (COUPLE_OF[e.paid_by] === "L") L += eur; else H += eur;
+      byCat[e.category] = (byCat[e.category] || 0) + eur;
     }
     const total = L + H;
     const diff = round2((L - H) / 2);
@@ -414,7 +420,7 @@
     mid.append(desc, meta);
 
     const amt = document.createElement("div"); amt.className = "amt";
-    const eur = document.createElement("div"); eur.textContent = fmtEUR.format(e.amount_eur);
+    const eur = document.createElement("div"); eur.textContent = fmtEUR.format(eurOf(e));
     amt.append(eur);
     if (e.currency !== "EUR") {
       const o = document.createElement("div"); o.className = "orig"; o.textContent = fmtMoney(e.amount, e.currency);
@@ -474,8 +480,6 @@
   }
 
   function formRate() {
-    const orig = editingId && expenses[editingId];
-    if (orig && orig.currency === fCurrency) return orig.rate_to_eur;
     return rateFor(fCurrency);
   }
 
