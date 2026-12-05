@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f4a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vogelatlas">
+  <title>Vogelatlas Costa Rica</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">🦜</span>
+      <div>
+        <h1>Vogelatlas <span>Costa Rica</span></h1>
+        <p id="topStats" class="sub"></p>
+      </div>
+    </div>
+    <div class="monthpick" title="Reisemonat">
+      <label for="monthSel">Monat</label>
+      <select id="monthSel"></select>
+    </div>
+  </header>
+
+  <main>
+    <!-- ───── Vögel ───── -->
+    <section id="viewBirds" class="view">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Suchen: Name, lat. Name, Familie …" autocomplete="off">
+        <div class="row">
+          <select id="siteSel" aria-label="Ort"></select>
+          <select id="statusSel" aria-label="Status">
+            <option value="all">Alle</option>
+            <option value="open">Noch nicht gesehen</option>
+            <option value="seen">Gesehen ✓</option>
+          </select>
+          <select id="sortSel" aria-label="Sortierung">
+            <option value="chance">Beste Chance (Monat)</option>
+            <option value="name">Name A–Z</option>
+            <option value="fam">Familie</option>
+          </select>
+        </div>
+        <div id="habChips" class="chips scroll" aria-label="Habitat"></div>
+        <div class="row small">
+          <label class="check"><input id="onlySeason" type="checkbox"> nur Arten, die im gewählten Monat möglich sind</label>
+          <label class="check"><input id="onlyEndemic" type="checkbox"> nur Endemiten ⭐</label>
+        </div>
+        <p id="count" class="muted"></p>
+      </div>
+      <div id="birdGrid" class="grid"></div>
+    </section>
+
+    <!-- ───── Karte ───── -->
+    <section id="viewMap" class="view" hidden>
+      <div class="mapwrap">
+        <div id="map" role="application" aria-label="Karte der Beobachtungsorte"></div>
+        <div id="mapBanner" class="banner" hidden></div>
+        <div class="legend" id="legend"></div>
+        <div id="sitePanel" class="sitepanel" hidden></div>
+      </div>
+    </section>
+
+    <!-- ───── Meine Liste ───── -->
+    <section id="viewSeen" class="view" hidden>
+      <div id="seenSummary" class="card"></div>
+      <div id="seenFamilies" class="card"></div>
+      <div id="seenList" class="card"></div>
+      <div class="card">
+        <h2>Daten sichern</h2>
+        <p class="muted">Deine Häkchen liegen nur auf diesem Gerät (Browser). Mit dem Export kannst du sie sichern oder auf ein anderes Handy übertragen.</p>
+        <div class="row">
+          <button id="btnExport" class="btn">Exportieren (JSON)</button>
+          <button id="btnShare" class="btn">Liste als Text kopieren</button>
+          <label class="btn file">Importieren<input id="fileImport" type="file" accept="application/json,.json" hidden></label>
+        </div>
+        <div class="row" style="margin-top:.5rem">
+          <button id="btnPreload" class="btn ghost">Fotos für Offline vorladen</button>
+          <button id="btnReset" class="btn danger">Alle Häkchen löschen</button>
+        </div>
+        <p id="preloadMsg" class="muted"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Hauptnavigation">
+    <button data-view="viewBirds" class="on"><span>🐦</span>Vögel</button>
+    <button data-view="viewMap"><span>🗺️</span>Karte</button>
+    <button data-view="viewSeen"><span>✅</span>Meine Liste</button>
+  </nav>
+
+  <!-- Detailblatt -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-bg" data-close></div>
+    <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <button class="sheet-x" data-close aria-label="Schließen">✕</button>
+      <div id="sheetContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
