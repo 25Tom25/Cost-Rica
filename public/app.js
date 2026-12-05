@@ -18,6 +18,10 @@
   const DEFAULT_SETTINGS = { usd_per_eur: 1.15, crc_per_eur: 580 };
   const SYNC_INTERVAL_MS = 20000;
   const DREAM_EUR = 300; // easter egg threshold
+  const EGGS = {
+    dream: { src: "cat.jpg", alt: "An orange cat looking unimpressed", caption: "Remember, it's your dream!" },
+    hungry: { src: "hungry.jpg", alt: "The four of us smiling on a sailing boat", caption: "Look at this hungry bunch!" },
+  };
   const STALE_MS = 3 * 60 * 60 * 1000; // warn when an entry waits longer than 3 hours
 
   const cfg = window.APP_CONFIG;
@@ -546,17 +550,24 @@
     const wasBig = old && !old.deleted && eurOf(old) > DREAM_EUR;
     queue(row);
     history.back();
-    if (eurOf(row) > DREAM_EUR && !wasBig) showDreamCat();
+    if (eurOf(row) > DREAM_EUR && !wasBig) showEgg("dream");         // big spend: the cat wins
+    else if (!old && row.category === "food") showEgg("hungry");      // new food expense
     else toast(old ? "Updated" : "Saved " + fmtEUR.format(eurOf(row)));
   }
 
-  // Easter egg: a big expense gets a reminder from the cat.
-  let dreamTimer;
-  function showDreamCat() {
-    const el = $("dreamCat");
+  // Photo easter eggs: tap or wait 4 s to close.
+  let eggTimer;
+  function showEgg(kind) {
+    const egg = EGGS[kind];
+    const el = $("photoEgg");
+    $("eggImg").src = egg.src;
+    $("eggImg").alt = egg.alt;
+    $("eggCap").textContent = egg.caption;
+    el.setAttribute("aria-label", egg.caption);
+    el.dataset.kind = kind;
     el.hidden = false;
-    clearTimeout(dreamTimer);
-    dreamTimer = setTimeout(() => (el.hidden = true), 4000);
+    clearTimeout(eggTimer);
+    eggTimer = setTimeout(() => (el.hidden = true), 4000);
   }
 
   function deleteCurrent() {
@@ -715,7 +726,7 @@
   $("cancelSettings").addEventListener("click", () => history.back());
   $("switchUser").addEventListener("click", renderWho);
   $("syncBadge").addEventListener("click", () => sync());
-  $("dreamCat").addEventListener("click", () => { clearTimeout(dreamTimer); $("dreamCat").hidden = true; });
+  $("photoEgg").addEventListener("click", () => { clearTimeout(eggTimer); $("photoEgg").hidden = true; });
 
   window.addEventListener("online", () => sync());
   window.addEventListener("offline", () => setSync("offline"));

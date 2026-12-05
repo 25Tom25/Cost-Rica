@@ -20,6 +20,12 @@ Live: https://costarica-expenses.pages.dev/?t=<trip code>
 - **Currencies**: CRC, USD, EUR. Always converted to EUR at the *current* rate from `settings`, so changing a rate
   shifts all past amounts and the balance. (`rate_to_eur`/`amount_eur` are still stored per entry as a snapshot only.)
 
+## Easter eggs
+
+- New expense over €300 (or an edit pushing one over): the cat, "Remember, it's your dream!" (`cat.jpg`).
+- New food expense: group photo, "Look at this hungry bunch!" (`hungry.jpg`). The cat wins if both apply.
+- First open in January 2027 (or the app open at midnight): New Year fireworks, once per device.
+
 ## Database setup (already done)
 
 Run once in Supabase SQL Editor:

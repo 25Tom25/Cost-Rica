@@ -41,6 +41,7 @@ export default {
       "cache-control": NO_CACHE.has(p) ? "no-cache" : "public, max-age=86400",
       "x-content-type-options": "nosniff",
       "referrer-policy": "no-referrer",
+      "x-robots-tag": "noindex, nofollow",
     };
     return new Response(request.method === "HEAD" ? null : body(p), { headers });
   },
