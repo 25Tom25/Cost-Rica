@@ -23,7 +23,7 @@ Live: https://costarica-expenses.pages.dev/?t=<trip code>
 ## Easter eggs
 
 - New expense over €300 (or an edit pushing one over): the cat, "Remember, it's your dream!" (`cat.jpg`).
-- New food expense: group photo, "Look at this hungry bunch!" (`hungry.jpg`). The cat wins if both apply.
+- First new food expense of the day (per phone): group photo, "Look at this hungry bunch!" (`hungry.jpg`). The cat wins if both apply.
 - First open in January 2027 (or the app open at midnight): New Year fireworks, once per device.
 
 ## Database setup (already done)

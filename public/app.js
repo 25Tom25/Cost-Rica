@@ -551,7 +551,10 @@
     queue(row);
     history.back();
     if (eurOf(row) > DREAM_EUR && !wasBig) showEgg("dream");         // big spend: the cat wins
-    else if (!old && row.category === "food") showEgg("hungry");      // new food expense
+    else if (!old && row.category === "food" && store.get("hungryDay", null) !== todayISO()) {
+      store.set("hungryDay", todayISO());                             // first new food expense today
+      showEgg("hungry");
+    }
     else toast(old ? "Updated" : "Saved " + fmtEUR.format(eurOf(row)));
   }
 
